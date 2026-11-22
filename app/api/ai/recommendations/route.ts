@@ -33,14 +33,20 @@ function parseCompletion(text: string): string {
 }
 
 async function callDotBlue(prompt: string, isEn: boolean): Promise<string> {
-  const res = await fetch(process.env.DOTBLUE_API_URL!, {
+  // Trim env values: stray tabs/spaces pasted into hosting settings break the
+  // URL, auth header and model name.
+  const apiUrl = (process.env.DOTBLUE_API_URL ?? "").trim();
+  const apiKey = (process.env.DOTBLUE_API_KEY ?? "").trim();
+  const model = (process.env.DOTBLUE_MODEL ?? "").trim();
+
+  const res = await fetch(apiUrl, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${process.env.DOTBLUE_API_KEY}`,
+      Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: process.env.DOTBLUE_MODEL,
+      model,
       stream: false,
       messages: [{ role: "user", content: prompt }],
     }),
