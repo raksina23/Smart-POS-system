@@ -310,6 +310,9 @@ const th = {
   "receipt.receivedSummary": "รับเงิน",
   "receipt.sellMore": "ขายต่อ",
   "receipt.thankYou": "ขอบคุณที่ใช้บริการ",
+  "receipt.stockChanged": "สต็อกมีการเปลี่ยนแปลง สินค้าต่อไปนี้มีไม่พอขาย: {items} กรุณากลับไปแก้จำนวนที่หน้าขายสินค้า",
+  "receipt.stockLeft": "เหลือ {n}",
+  "guard.checking": "กำลังตรวจสอบสิทธิ์การใช้งาน...",
 
   // --- Manual ---
   "manual.title": "คู่มือการใช้งาน",
@@ -792,6 +795,9 @@ const en: Record<TKey, string> = {
   "receipt.receivedSummary": "Received",
   "receipt.sellMore": "Sell More",
   "receipt.thankYou": "Thank you",
+  "receipt.stockChanged": "Stock has changed. These items do not have enough stock: {items}. Please go back to the POS page and change the quantity.",
+  "receipt.stockLeft": "{n} left",
+  "guard.checking": "Checking access...",
 
   // --- Manual ---
   "manual.title": "User Manual",

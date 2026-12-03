@@ -4,6 +4,7 @@ import Navbar from "../components/Navbar";
 import { supabase } from "../lib/supabase";
 import { useI18n } from "../lib/i18n";
 import { TKey } from "../lib/dictionaries";
+import AdminGuard from "../components/AdminGuard";
 
 interface User {
   id: string;
@@ -11,7 +12,7 @@ interface User {
   role: string;
 }
 
-export default function UserManagementPage() {
+function UserManagementPageContent() {
   const { t } = useI18n();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
@@ -341,5 +342,14 @@ export default function UserManagementPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+// Admin-only page (NFR-08): check the role before showing the page.
+export default function UserManagementPage() {
+  return (
+    <AdminGuard>
+      <UserManagementPageContent />
+    </AdminGuard>
   );
 }

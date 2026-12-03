@@ -5,6 +5,7 @@ import Navbar from "../../components/Navbar";
 import { supabase } from "../../lib/supabase";
 import { useI18n } from "../../lib/i18n";
 import { TKey } from "../../lib/dictionaries";
+import AdminGuard from "../../components/AdminGuard";
 
 interface Category {
   id: string;
@@ -24,7 +25,7 @@ function toDateInputValue(date: Date) {
   return `${y}-${m}-${d}`;
 }
 
-export default function AddProductPage() {
+function AddProductPageContent() {
   const { t } = useI18n();
   const router = useRouter();
 
@@ -507,5 +508,14 @@ export default function AddProductPage() {
         </form>
       </div>
     </div>
+  );
+}
+
+// Admin-only page (NFR-08): check the role before showing the page.
+export default function AddProductPage() {
+  return (
+    <AdminGuard>
+      <AddProductPageContent />
+    </AdminGuard>
   );
 }

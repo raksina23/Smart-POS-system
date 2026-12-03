@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Navbar from "../components/Navbar";
 import { supabase } from "../lib/supabase";
 import { useI18n } from "../lib/i18n";
+import AdminGuard from "../components/AdminGuard";
 
 interface OrderItem {
   product_id?: string | null;
@@ -31,7 +32,7 @@ function parseUtcDate(dateStr: string): Date {
   return new Date(normalized);
 }
 
-export default function SalesHistoryPage() {
+function SalesHistoryPageContent() {
   const { t, locale } = useI18n();
   const router = useRouter();
   const [orders, setOrders] = useState<Order[]>([]);
@@ -258,5 +259,14 @@ export default function SalesHistoryPage() {
         )}
       </div>
     </div>
+  );
+}
+
+// Admin-only page (NFR-08): check the role before showing the page.
+export default function SalesHistoryPage() {
+  return (
+    <AdminGuard>
+      <SalesHistoryPageContent />
+    </AdminGuard>
   );
 }

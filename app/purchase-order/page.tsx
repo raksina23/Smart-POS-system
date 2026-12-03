@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toPng } from "html-to-image";
 import { useI18n } from "../lib/i18n";
+import AdminGuard from "../components/AdminGuard";
 
 interface PurchaseItem {
   id: string;
@@ -28,7 +29,7 @@ function DownloadIcon({ className = "w-4 h-4 shrink-0" }: { className?: string }
   );
 }
 
-export default function PurchaseOrderPage() {
+function PurchaseOrderPageContent() {
   const { t, locale } = useI18n();
   const router = useRouter();
   const billRef = useRef<HTMLDivElement>(null);
@@ -278,5 +279,14 @@ export default function PurchaseOrderPage() {
         </div>
       )}
     </div>
+  );
+}
+
+// Admin-only page (NFR-08): check the role before showing the page.
+export default function PurchaseOrderPage() {
+  return (
+    <AdminGuard>
+      <PurchaseOrderPageContent />
+    </AdminGuard>
   );
 }

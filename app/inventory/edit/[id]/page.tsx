@@ -5,6 +5,7 @@ import Navbar from "../../../components/Navbar";
 import { supabase } from "../../../lib/supabase";
 import { useI18n } from "../../../lib/i18n";
 import { TKey } from "../../../lib/dictionaries";
+import AdminGuard from "../../../components/AdminGuard";
 
 interface Category {
   id: string;
@@ -17,7 +18,7 @@ type FieldError = {
   vars?: Record<string, string | number>;
 };
 
-export default function EditProductPage() {
+function EditProductPageContent() {
   const { t } = useI18n();
   const router = useRouter();
   const params = useParams();
@@ -490,5 +491,14 @@ export default function EditProductPage() {
         </form>
       </div>
     </div>
+  );
+}
+
+// Admin-only page (NFR-08): check the role before showing the page.
+export default function EditProductPage() {
+  return (
+    <AdminGuard>
+      <EditProductPageContent />
+    </AdminGuard>
   );
 }

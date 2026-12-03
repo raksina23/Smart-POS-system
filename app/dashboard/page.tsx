@@ -7,6 +7,7 @@ import { bkkDate, daysLeftFrom } from "../lib/dates";
 import AiInsights from "../components/AiInsights";
 import { useI18n } from "../lib/i18n";
 import { TKey } from "../lib/dictionaries";
+import AdminGuard from "../components/AdminGuard";
 
 interface ExpiringProduct {
   id: string; // stock_batches.id
@@ -60,7 +61,7 @@ const getRestockAction = (activeBatchCount: number): { labelKey: TKey; color: st
     ? { labelKey: "dashboard.restockFromBackup", color: "text-orange-600" }
     : { labelKey: "dashboard.buyMoreStock", color: "text-red-600" };
 
-export default function DashboardPage() {
+function DashboardPageContent() {
   const { t, locale } = useI18n();
   const router = useRouter();
   const isEn = locale.startsWith("en");
@@ -666,5 +667,14 @@ function SummaryCard({
         {value}
       </p>
     </div>
+  );
+}
+
+// Admin-only page (NFR-08): check the role before showing the page.
+export default function DashboardPage() {
+  return (
+    <AdminGuard>
+      <DashboardPageContent />
+    </AdminGuard>
   );
 }

@@ -90,6 +90,45 @@ async function deductStockFEFO(
   }));
 }
 
+// FR-POS-10: right before the sale is saved, read the stock again from the
+// database. Another device may have sold the same product after it was added
+// to this cart. Only batches with stock left that have not expired are counted.
+async function findShortItems(
+  cart: CartItem[]
+): Promise<{ name: string; available: number }[]> {
+  const todayBkk = bkkDate(0);
+  const productIds = Array.from(new Set(cart.map((item) => item.id)));
+
+  const { data: batches, error } = await supabase
+    .from("stock_batches")
+    .select("product_id, quantity")
+    .in("product_id", productIds)
+    .gt("quantity", 0)
+    .or(`expiration_date.is.null,expiration_date.gte.${todayBkk}`);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  const available = new Map<string, number>();
+  for (const b of batches ?? []) {
+    available.set(b.product_id, (available.get(b.product_id) ?? 0) + b.quantity);
+  }
+
+  const needed = new Map<string, { name: string; qty: number }>();
+  for (const item of cart) {
+    const prev = needed.get(item.id);
+    needed.set(item.id, { name: item.name, qty: (prev?.qty ?? 0) + item.qty });
+  }
+
+  const short: { name: string; available: number }[] = [];
+  for (const [id, { name, qty }] of needed) {
+    const left = available.get(id) ?? 0;
+    if (qty > left) short.push({ name, available: left });
+  }
+  return short;
+}
+
 export default function ReceiptPage() {
   const { t, locale } = useI18n();
   const isEn = locale.startsWith("en");
@@ -138,6 +177,25 @@ export default function ReceiptPage() {
     setPaymentStatus("saving");
 
     try {
+      // 0. FR-POS-10: check the stock again before saving the sale
+      let shortItems: { name: string; available: number }[];
+      try {
+        shortItems = await findShortItems(cart);
+      } catch (stockError) {
+        alert(t("receipt.saveOrderError", { message: (stockError as Error).message }));
+        setPaymentStatus("pending");
+        return;
+      }
+
+      if (shortItems.length > 0) {
+        const items = shortItems
+          .map((s) => `${s.name} (${t("receipt.stockLeft", { n: s.available })})`)
+          .join(", ");
+        alert(t("receipt.stockChanged", { items }));
+        setPaymentStatus("pending");
+        return;
+      }
+
       // 1. ดึงราคาปกติและต้นทุนจริงล่าสุดจากตาราง products เพื่อให้กำไรใน Dashboard ถูกต้อง
       const productIds = Array.from(new Set(cart.map((item) => item.id)));
       const { data: productRows, error: productsError } = await supabase

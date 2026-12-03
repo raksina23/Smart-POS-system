@@ -4,6 +4,7 @@ import Navbar from "../components/Navbar";
 import { supabase } from "../lib/supabase";
 import { useI18n } from "../lib/i18n";
 import { TKey } from "../lib/dictionaries";
+import AdminGuard from "../components/AdminGuard";
 
 interface Category {
   id: string;
@@ -17,7 +18,7 @@ type ErrorMessage = {
   vars?: Record<string, string | number>;
 };
 
-export default function CategoriesPage() {
+function CategoriesPageContent() {
   const { t } = useI18n();
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -274,5 +275,14 @@ export default function CategoriesPage() {
         )}
       </div>
     </div>
+  );
+}
+
+// Admin-only page (NFR-08): check the role before showing the page.
+export default function CategoriesPage() {
+  return (
+    <AdminGuard>
+      <CategoriesPageContent />
+    </AdminGuard>
   );
 }

@@ -5,6 +5,7 @@ import Navbar from "../components/Navbar";
 import { supabase } from "../lib/supabase";
 import { useI18n } from "../lib/i18n";
 import { bkkDate, daysLeftFrom } from "../lib/dates";
+import AdminGuard from "../components/AdminGuard";
 
 interface StockBatch {
   id: string;
@@ -100,7 +101,7 @@ function TrashIcon({ className = "w-4 h-4 shrink-0" }: { className?: string }) {
   );
 }
 
-export default function InventoryPage() {
+function InventoryPageContent() {
   const { t, locale } = useI18n();
   const router = useRouter();
   const isEn = locale.startsWith("en");
@@ -749,5 +750,14 @@ export default function InventoryPage() {
         </div>
       )}
     </div>
+  );
+}
+
+// Admin-only page (NFR-08): check the role before showing the page.
+export default function InventoryPage() {
+  return (
+    <AdminGuard>
+      <InventoryPageContent />
+    </AdminGuard>
   );
 }
